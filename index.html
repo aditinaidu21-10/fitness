@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Fitness Coach</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.14.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent: #e84b3a;
+    --accent-dim: rgba(232,75,58,0.1);
+    --accent-border: rgba(232,75,58,0.25);
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #f0f0f0;
+    --muted: #888;
+    --hint: #555;
+    --r: 8px;
+    --rl: 12px;
+    --bar-prot: #2a9d8f;
+    --bar-carb: #e9c46a;
+    --bar-fat: #7ec8c8;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 700px;
+    padding: 1.5rem 1rem 4rem;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.75rem;
+  }
+
+  .logo-dot {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-dot i { font-size: 16px; color: #fff; }
+
+  .top-bar h1 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .profile-pill {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    display: none;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg2);
+    border-radius: var(--r);
+    padding: 4px;
+    margin-bottom: 1.5rem;
+    border: 0.5px solid var(--border);
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 4px 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+
+  .tab i { display: block; font-size: 17px; margin-bottom: 3px; }
+  .tab.active { background: var(--bg3); color: var(--text); box-shadow: 0 0 0 0.5px var(--border2); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .section { display: none; }
+  .section.visible { display: block; }
+
+  .card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 1rem;
+  }
+
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+
+  .field label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .field input, .field select {
+    background: var(--bg3);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--r);
+    padding: 9px 11px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+
+  .goal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+  .goal-btn {
+    padding: 12px 6px;
+    text-align: center;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--r);
+    background: var(--bg3);
+    cursor: pointer;
+    font-size: 11px;
+    color: var(--muted);
+    font-family: inherit;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+
+  .goal-btn i { display: block; font-size: 20px; margin-bottom: 5px; }
+  .goal-btn:hover { border-color: var(--border2); color: var(--text); }
+  .goal-btn.selected { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+
+  .gen-btn {
+    width: 100%;
+    padding: 13px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--r);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+    transition: opacity 0.15s;
+    letter-spacing: -0.01em;
+  }
+
+  .gen-btn:hover { opacity: 0.9; }
+  .gen-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .gen-btn i { font-size: 17px; }
+
+  .ai-box {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    padding: 1.25rem;
+    font-size: 13.5px;
+    color: var(--text);
+    line-height: 1.75;
+    white-space: pre-wrap;
+    min-height: 60px;
+  }
+
+  .ai-box.muted { color: var(--muted); font-style: italic; }
+  .ai-box.loading { color: var(--muted); }
+
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 1.25rem;
+  }
+
+  .macro-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px;
+  }
+
+  .macro-card .mlabel { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .macro-card .mval { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .macro-card .munit { font-size: 11px; color: var(--hint); }
+  .macro-card.cal .mval { color: var(--accent); }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    border-radius: var(--r);
+    padding: 9px 13px;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 1.25rem;
+  }
+
+  .badge i { font-size: 14px; flex-shrink: 0; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 8px;
+  }
+
+  .log-header {
+    display: grid;
+    grid-template-columns: 1fr 72px 80px 80px 72px 34px;
+    gap: 6px;
+    margin-bottom: 5px;
+    padding: 0 2px;
+  }
+
+  .log-header span { font-size: 10px; color: var(--hint); text-transform: uppercase; letter-spacing: 0.06em; }
+
+  .log-row {
+    display: grid;
+    grid-template-columns: 1fr 72px 80px 80px 72px 34px;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+
+  .log-row input {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-size: 12px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+    width: 100%;
+    transition: border-color 0.15s;
+  }
+
+  .log-row input:focus { border-color: var(--accent); }
+
+  .del-btn {
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: 0.5px solid var(--border);
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hint);
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .del-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .del-btn i { font-size: 14px; }
+
+  .add-food-btn {
+    background: none;
+    border: 0.5px dashed var(--border2);
+    border-radius: var(--r);
+    padding: 9px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    width: 100%;
+    font-family: inherit;
+    margin-bottom: 1.25rem;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .add-food-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .bar-wrap { margin-bottom: 10px; }
+  .bar-label-row { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; color: var(--muted); }
+  .bar-label-row span:last-child { color: var(--text); }
+  .bar-track { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; transition: width 0.4s ease; }
+  .bar-fill.cal { background: var(--accent); }
+  .bar-fill.prot { background: var(--bar-prot); }
+  .bar-fill.carb { background: var(--bar-carb); }
+  .bar-fill.fat { background: var(--bar-fat); }
+
+  .action-btn {
+    background: none;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--r);
+    padding: 9px 14px;
+    font-size: 12px;
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.15s;
+    margin-bottom: 10px;
+  }
+
+  .action-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .action-btn i { font-size: 15px; }
+
+  .day-tabs { display: flex; gap: 5px; margin-bottom: 1rem; flex-wrap: wrap; }
+
+  .day-tab {
+    padding: 6px 13px;
+    font-size: 11px;
+    font-weight: 500;
+    border: 0.5px solid var(--border2);
+    border-radius: 20px;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .day-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .day-tab:hover:not(.active) { color: var(--text); }
+
+  .ex-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--r);
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+  }
+
+  .ex-num {
+    width: 26px;
+    height: 26px;
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .ex-info { flex: 1; }
+  .ex-name { font-size: 13px; font-weight: 500; }
+  .ex-detail { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .ex-check {
+    width: 26px;
+    height: 26px;
+    border: 0.5px solid var(--border2);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--hint);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .ex-check.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .ex-check i { font-size: 13px; }
+
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.25rem; }
+
+  .rec-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: var(--rl);
+    padding: 1rem;
+  }
+
+  .rec-card .rc-icon { font-size: 22px; color: var(--accent); margin-bottom: 8px; }
+  .rec-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 5px; }
+  .rec-card p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  .msgs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+    max-height: 420px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .msg {
+    padding: 10px 14px;
+    border-radius: var(--r);
+    font-size: 13px;
+    line-height: 1.65;
+    max-width: 88%;
+    white-space: pre-wrap;
+  }
+
+  .msg.user {
+    background: var(--accent-dim);
+    border: 0.5px solid var(--accent-border);
+    color: var(--text);
+    align-self: flex-end;
+  }
+
+  .msg.ai {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    color: var(--text);
+    align-self: flex-start;
+  }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--r);
+    padding: 8px 8px 8px 14px;
+    align-items: center;
+  }
+
+  .chat-input-row input {
+    flex: 1;
+    background: none;
+    border: none;
+    font-size: 13px;
+    color: var(--text);
+    font-family: inherit;
+    outline: none;
+  }
+
+  .chat-input-row input::placeholder { color: var(--hint); }
+
+  .send-btn {
+    width: 32px;
+    height: 32px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: opacity 0.15s;
+  }
+
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn i { font-size: 15px; }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .rest-note {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 1rem 0;
+    font-style: italic;
+  }
+
+  @media (max-width: 500px) {
+    .macro-grid { grid-template-columns: repeat(2, 1fr); }
+    .rec-grid { grid-template-columns: 1fr; }
+    .goal-grid { grid-template-columns: repeat(2, 1fr); }
+    .log-header, .log-row { grid-template-columns: 1fr 60px 60px 60px 60px 32px; gap: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="top-bar">
+    <div class="logo-dot"><i class="ti ti-bolt"></i></div>
+    <h1>AI Fitness Coach</h1>
+    <div class="profile-pill" id="profile-pill"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('setup')"><i class="ti ti-user"></i>Setup</button>
+    <button class="tab" onclick="switchTab('macros')"><i class="ti ti-salad"></i>Macros</button>
+    <button class="tab" onclick="switchTab('workout')"><i class="ti ti-barbell"></i>Workout</button>
+    <button class="tab" onclick="switchTab('recover')"><i class="ti ti-zzz"></i>Recover</button>
+    <button class="tab" onclick="switchTab('coach')"><i class="ti ti-message-circle"></i>Coach</button>
+  </div>
+
+  <!-- SETUP -->
+  <div id="setup" class="section visible">
+    <div class="card">
+      <div class="card-label">Your body</div>
+      <div class="field-row">
+        <div class="field"><label>Age</label><input type="number" id="age" placeholder="25" min="10" max="100"></div>
+        <div class="field"><label>Gender</label>
+          <select id="gender"><option value="male">Male</option><option value="female">Female</option><option value="other">Other</option></select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Weight (kg)</label><input type="number" id="weight" placeholder="70"></div>
+        <div class="field"><label>Height (cm)</label><input type="number" id="height" placeholder="175"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Activity level</label>
+          <select id="activity">
+            <option value="sedentary">Sedentary (desk job)</option>
+            <option value="light">Light (1–3 days/week)</option>
+            <option value="moderate" selected>Moderate (3–5 days/week)</option>
+            <option value="active">Active (6–7 days/week)</option>
+            <option value="very active">Very active (athlete)</option>
+          </select>
+        </div>
+        <div class="field"><label>Diet preference</label>
+          <select id="diet">
+            <option value="no restriction">No restriction</option>
+            <option value="vegetarian">Vegetarian</option>
+            <option value="vegan">Vegan</option>
+            <option value="keto">Keto</option>
+            <option value="high protein">High protein</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Your goal</div>
+      <div class="goal-grid">
+        <button class="goal-btn selected" id="goal-lose" onclick="setGoal('lose weight','goal-lose')"><i class="ti ti-trending-down"></i>Lose weight</button>
+        <button class="goal-btn" id="goal-muscle" onclick="setGoal('build muscle','goal-muscle')"><i class="ti ti-arm"></i>Build muscle</button>
+        <button class="goal-btn" id="goal-maintain" onclick="setGoal('maintain weight','goal-maintain')"><i class="ti ti-equal"></i>Maintain</button>
+        <button class="goal-btn" id="goal-endurance" onclick="setGoal('improve endurance','goal-endurance')"><i class="ti ti-run"></i>Endurance</button>
+        <button class="goal-btn" id="goal-flex" onclick="setGoal('improve flexibility','goal-flex')"><i class="ti ti-accessible"></i>Flexibility</button>
+        <button class="goal-btn" id="goal-tone" onclick="setGoal('tone and sculpt','goal-tone')"><i class="ti ti-star"></i>Tone & sculpt</button>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="gen-btn" onclick="generatePlan()">
+      <i class="ti ti-sparkles"></i> Generate my custom plan
+    </button>
+
+    <div id="setup-result-wrap" style="margin-top:1rem; display:none;">
+      <div class="section-label" style="margin-bottom:8px">Plan overview</div>
+      <div class="ai-box" id="setup-result"></div>
+    </div>
+  </div>
+
+  <!-- MACROS -->
+  <div id="macros" class="section">
+    <div id="macro-empty" class="ai-box muted">Generate your plan first in Setup to get personalised macro targets.</div>
+    <div id="macro-content" style="display:none">
+      <div class="badge" id="macro-badge"><i class="ti ti-target"></i><span id="macro-badge-text"></span></div>
+      <div class="macro-grid">
+        <div class="macro-card cal"><div class="mlabel">Calories</div><div class="mval" id="t-cal">—</div><div class="munit">kcal</div></div>
+        <div class="macro-card"><div class="mlabel">Protein</div><div class="mval" id="t-prot">—</div><div class="munit">g</div></div>
+        <div class="macro-card"><div class="mlabel">Carbs</div><div class="mval" id="t-carb">—</div><div class="munit">g</div></div>
+        <div class="macro-card"><div class="mlabel">Fat</div><div class="mval" id="t-fat">—</div><div class="munit">g</div></div>
+      </div>
+
+      <div class="section-label">Today's food log</div>
+      <div class="log-header">
+        <span>Food item</span><span>Cal</span><span>Protein (g)</span><span>Carbs (g)</span><span>Fat (g)</span><span></span>
+      </div>
+      <div id="food-rows"></div>
+      <button class="add-food-btn" onclick="addFoodRow()"><i class="ti ti-plus"></i> Add food item</button>
+
+      <div class="section-label">Progress toward targets</div>
+      <div id="progress-bars" style="margin-bottom:1.25rem"></div>
+
+      <button class="action-btn" onclick="analyzeMacros()"><i class="ti ti-brain"></i> Get AI meal suggestions</button>
+      <div id="macro-advice" style="display:none">
+        <div class="ai-box" id="macro-advice-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORKOUT -->
+  <div id="workout" class="section">
+    <div id="workout-empty" class="ai-box muted">Generate your plan first in Setup to get your workout schedule.</div>
+    <div id="workout-content" style="display:none">
+      <div class="badge" id="workout-badge-el"><i class="ti ti-calendar-week"></i><span id="workout-badge"></span></div>
+      <div class="day-tabs" id="day-tabs"></div>
+      <div id="exercise-list"></div>
+      <button class="action-btn" id="tips-btn" onclick="getWorkoutTips()"><i class="ti ti-bulb"></i> Tips for today's session</button>
+      <div id="workout-tip" style="display:none">
+        <div class="ai-box" id="workout-tip-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECOVER -->
+  <div id="recover" class="section">
+    <div id="recover-empty" class="ai-box muted">Generate your plan first to get your personalised recovery protocol.</div>
+    <div id="recover-content" style="display:none">
+      <div class="rec-grid">
+        <div class="rec-card"><div class="rc-icon"><i class="ti ti-moon"></i></div><h4>Sleep</h4><p id="rec-sleep"></p></div>
+        <div class="rec-card"><div class="rc-icon"><i class="ti ti-droplet"></i></div><h4>Hydration</h4><p id="rec-hydration"></p></div>
+        <div class="rec-card"><div class="rc-icon"><i class="ti ti-stretching"></i></div><h4>Mobility</h4><p id="rec-mobility"></p></div>
+        <div class="rec-card"><div class="rc-icon"><i class="ti ti-heart-rate-monitor"></i></div><h4>Rest days</h4><p id="rec-rest"></p></div>
+      </div>
+      <div class="section-label">Recovery nutrition</div>
+      <div class="ai-box" id="rec-nutrition" style="margin-bottom:1.25rem"></div>
+      <button class="action-btn" onclick="getRecoverAdvice()"><i class="ti ti-brain"></i> Ask about soreness or injury</button>
+      <div id="recover-advice" style="display:none; margin-top:10px">
+        <div class="ai-box" id="recover-advice-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COACH CHAT -->
+  <div id="coach" class="section">
+    <div class="section-label" style="margin-bottom:10px">Chat with your coach</div>
+    <div class="msgs" id="msgs">
+      <div class="msg ai">Hi! I'm your AI fitness coach. Ask me anything — form tips, meal ideas, how to break a plateau, or what to eat before training. Once you've generated your plan in Setup, I'll have your full profile to give even better advice.</div>
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" placeholder="Ask your coach anything..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="send-btn" onclick="sendChat()"><i class="ti ti-send"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = '/api/coach';
+  let state = {
+    goal: 'lose weight',
+    plan: null,
+    activeDay: 0,
+    macroTargets: { cal: 0, prot: 0, carb: 0, fat: 0 },
+    chatHistory: []
+  };
+
+  function setGoal(g, id) {
+    state.goal = g;
+    document.querySelectorAll('.goal-btn').forEach(b => b.classList.remove('selected'));
+    document.getElementById(id).classList.add('selected');
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('visible'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tab).classList.add('visible');
+    const idx = ['setup','macros','workout','recover','coach'].indexOf(tab);
+    document.querySelectorAll('.tab')[idx].classList.add('active');
+  }
+
+  function getProfile() {
+    return {
+      age: document.getElementById('age').value || '25',
+      gender: document.getElementById('gender').value,
+      weight: document.getElementById('weight').value || '70',
+      height: document.getElementById('height').value || '175',
+      activity: document.getElementById('activity').value,
+      diet: document.getElementById('diet').value,
+      goal: state.goal
+    };
+  }
+
+  async function callClaude(messages, system) {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ system: system || 'You are a professional fitness coach. Be concise, specific, and practical.', messages })
+    });
+    if (!res.ok) throw new Error('API error ' + res.status);
+    const data = await res.json();
+    return data.content?.[0]?.text || 'Something went wrong.';
+  }
+
+  async function generatePlan() {
+    const p = getProfile();
+    const btn = document.getElementById('gen-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> Generating your plan...';
+    document.getElementById('setup-result-wrap').style.display = 'block';
+    const el = document.getElementById('setup-result');
+    el.className = 'ai-box loading';
+    el.textContent = 'Calculating your TDEE, macro targets, and weekly programme...';
+
+    const prompt = `Create a personalised fitness plan for:
+- Age: ${p.age}, Gender: ${p.gender}
+- Weight: ${p.weight}kg, Height: ${p.height}cm
+- Activity: ${p.activity}, Diet: ${p.diet}
+- Goal: ${p.goal}
+
+Respond ONLY as JSON (no markdown, no backticks, no explanation):
+{
+  "summary": "2-sentence overview",
+  "tdee": <number>,
+  "targets": { "cal": <number>, "prot": <number>, "carb": <number>, "fat": <number> },
+  "days": [
+    { "name": "Mon", "focus": "Push — Chest / Shoulders / Triceps", "exercises": [
+      { "name": "Bench Press", "sets": "4", "reps": "8-10", "rest": "90s" }
+    ]},
+    ... 7 days total, rest days have focus "Rest / Active Recovery" and empty exercises array
+  ],
+  "sleep": "sleep recommendation",
+  "hydration": "hydration recommendation",
+  "mobility": "mobility recommendation",
+  "rest": "rest days recommendation",
+  "recovery_nutrition": "2-sentence recovery nutrition advice"
+}`;
+
+    try {
+      const raw = await callClaude([{ role: 'user', content: prompt }], 'You are a certified personal trainer and nutritionist. Respond ONLY with valid JSON, no markdown, no commentary.');
+      const clean = raw.replace(/```json|```/g, '').trim();
+      state.plan = JSON.parse(clean);
+
+      el.className = 'ai-box';
+      el.textContent = state.plan.summary;
+
+      const mt = state.plan.targets;
+      state.macroTargets = mt;
+
+      document.getElementById('profile-pill').textContent = p.goal;
+      document.getElementById('profile-pill').style.display = 'block';
+
+      document.getElementById('t-cal').textContent = mt.cal;
+      document.getElementById('t-prot').textContent = mt.prot;
+      document.getElementById('t-carb').textContent = mt.carb;
+      document.getElementById('t-fat').textContent = mt.fat;
+      document.getElementById('macro-badge-text').textContent = `Daily targets · Goal: ${p.goal} · TDEE ${state.plan.tdee} kcal`;
+      document.getElementById('macro-empty').style.display = 'none';
+      document.getElementById('macro-content').style.display = 'block';
+      updateBars();
+
+      buildWorkoutTab();
+      buildRecoverTab();
+
+    } catch(e) {
+      el.className = 'ai-box';
+      el.textContent = 'Could not generate plan. Check the console for details.\n\n' + e.message;
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = '<i class="ti ti-refresh"></i> Regenerate plan';
+  }
+
+  function buildWorkoutTab() {
+    const days = state.plan.days;
+    document.getElementById('workout-empty').style.display = 'none';
+    document.getElementById('workout-content').style.display = 'block';
+    const training = days.filter(d => d.exercises && d.exercises.length > 0).length;
+    document.getElementById('workout-badge').textContent = `${training} training days per week`;
+
+    const dt = document.getElementById('day-tabs');
+    dt.innerHTML = '';
+    days.forEach((d, i) => {
+      const b = document.createElement('button');
+      b.className = 'day-tab' + (i === 0 ? ' active' : '');
+      b.textContent = d.name;
+      b.onclick = () => selectDay(i);
+      dt.appendChild(b);
+    });
+    selectDay(0);
+  }
+
+  function selectDay(i) {
+    state.activeDay = i;
+    document.querySelectorAll('.day-tab').forEach((b, j) => b.classList.toggle('active', j === i));
+    const day = state.plan.days[i];
+    const el = document.getElementById('exercise-list');
+    el.innerHTML = `<div class="section-label" style="margin-bottom:10px">${day.name} — ${day.focus}</div>`;
+
+    if (!day.exercises || day.exercises.length === 0) {
+      el.innerHTML += '<p class="rest-note">Rest day. Go for a walk, stretch, or do light mobility work.</p>';
+    } else {
+      day.exercises.forEach((ex, idx) => {
+        const card = document.createElement('div');
+        card.className = 'ex-card';
+        card.innerHTML = `
+          <div class="ex-num">${idx + 1}</div>
+          <div class="ex-info">
+            <div class="ex-name">${ex.name}</div>
+            <div class="ex-detail">${ex.sets} sets × ${ex.reps} · Rest ${ex.rest}</div>
+          </div>
+          <button class="ex-check" onclick="this.classList.toggle('done')" aria-label="Mark done"><i class="ti ti-check"></i></button>
+        `;
+        el.appendChild(card);
+      });
+    }
+
+    document.getElementById('workout-tip').style.display = 'none';
+  }
+
+  function addFoodRow() {
+    const rows = document.getElementById('food-rows');
+    const row = document.createElement('div');
+    row.className = 'log-row';
+    row.innerHTML = `
+      <input placeholder="e.g. Chicken breast 150g" oninput="updateBars()">
+      <input type="number" placeholder="0" oninput="updateBars()">
+      <input type="number" placeholder="0" oninput="updateBars()">
+      <input type="number" placeholder="0" oninput="updateBars()">
+      <input type="number" placeholder="0" oninput="updateBars()">
+      <button class="del-btn" onclick="this.closest('.log-row').remove();updateBars()" aria-label="Remove"><i class="ti ti-trash"></i></button>
+    `;
+    rows.appendChild(row);
+  }
+
+  function getTotals() {
+    let cal = 0, prot = 0, carb = 0, fat = 0;
+    document.querySelectorAll('#food-rows .log-row').forEach(row => {
+      const ins = row.querySelectorAll('input');
+      cal  += parseFloat(ins[1].value) || 0;
+      prot += parseFloat(ins[2].value) || 0;
+      carb += parseFloat(ins[3].value) || 0;
+      fat  += parseFloat(ins[4].value) || 0;
+    });
+    return { cal, prot, carb, fat };
+  }
+
+  function updateBars() {
+    const t = getTotals();
+    const mt = state.macroTargets;
+    if (!mt.cal) return;
+    const pb = document.getElementById('progress-bars');
+    pb.innerHTML = '';
+    [
+      ['Calories', t.cal, mt.cal, 'cal'],
+      ['Protein', t.prot, mt.prot, 'prot'],
+      ['Carbs', t.carb, mt.carb, 'carb'],
+      ['Fat', t.fat, mt.fat, 'fat']
+    ].forEach(([label, val, target, cls]) => {
+      const pct = target > 0 ? Math.min(100, Math.round(val / target * 100)) : 0;
+      pb.innerHTML += `<div class="bar-wrap">
+        <div class="bar-label-row"><span>${label}</span><span>${Math.round(val)} / ${target}</span></div>
+        <div class="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+      </div>`;
+    });
+  }
+
+  async function analyzeMacros() {
+    const t = getTotals();
+    const mt = state.macroTargets;
+    const foods = [];
+    document.querySelectorAll('#food-rows .log-row').forEach(row => {
+      const name = row.querySelectorAll('input')[0].value;
+      if (name) foods.push(name);
+    });
+    const p = getProfile();
+    const adv = document.getElementById('macro-advice');
+    const text = document.getElementById('macro-advice-text');
+    adv.style.display = 'block';
+    text.className = 'ai-box loading';
+    text.textContent = 'Analysing your food log...';
+
+    const prompt = `User: ${p.age}yo ${p.gender}, ${p.weight}kg, goal: ${p.goal}, diet: ${p.diet}.
+Today logged: ${foods.join(', ') || 'nothing yet'}.
+Consumed: ${Math.round(t.cal)} kcal, ${Math.round(t.prot)}g protein, ${Math.round(t.carb)}g carbs, ${Math.round(t.fat)}g fat.
+Targets: ${mt.cal} kcal, ${mt.prot}g protein, ${mt.carb}g carbs, ${mt.fat}g fat.
+Suggest 3–4 specific meals or snacks to hit the remaining targets today. Be concise and practical.`;
+
+    try {
+      const reply = await callClaude([{ role: 'user', content: prompt }]);
+      text.className = 'ai-box';
+      text.textContent = reply;
+    } catch(e) {
+      text.className = 'ai-box';
+      text.textContent = 'Error: ' + e.message;
+    }
+  }
+
+  function buildRecoverTab() {
+    const pl = state.plan;
+    document.getElementById('recover-empty').style.display = 'none';
+    document.getElementById('recover-content').style.display = 'block';
+    document.getElementById('rec-sleep').textContent = pl.sleep;
+    document.getElementById('rec-hydration').textContent = pl.hydration;
+    document.getElementById('rec-mobility').textContent = pl.mobility;
+    document.getElementById('rec-rest').textContent = pl.rest;
+    document.getElementById('rec-nutrition').textContent = pl.recovery_nutrition;
+  }
+
+  async function getWorkoutTips() {
+    if (!state.plan) return;
+    const day = state.plan.days[state.activeDay];
+    const el = document.getElementById('workout-tip');
+    const text = document.getElementById('workout-tip-text');
+    el.style.display = 'block';
+    text.className = 'ai-box loading';
+    text.textContent = 'Getting tips...';
+    const p = getProfile();
+    const exList = day.exercises?.length ? day.exercises.map(e => e.name).join(', ') : 'rest day';
+
+    try {
+      const prompt = `Give 3 quick practical tips for ${p.gender} aged ${p.age}, goal: ${p.goal}, doing: ${day.focus} (${exList}). One form tip, one intensity tip, one recovery tip. Be specific.`;
+      const reply = await callClaude([{ role: 'user', content: prompt }]);
+      text.className = 'ai-box';
+      text.textContent = reply;
+    } catch(e) {
+      text.className = 'ai-box';
+      text.textContent = 'Error: ' + e.message;
+    }
+  }
+
+  async function getRecoverAdvice() {
+    const adv = document.getElementById('recover-advice');
+    const text = document.getElementById('recover-advice-text');
+    adv.style.display = 'block';
+    text.className = 'ai-box loading';
+    text.textContent = 'Getting recovery advice...';
+    const p = getProfile();
+
+    try {
+      const prompt = `${p.age}yo ${p.gender}, ${p.weight}kg, goal: ${p.goal}. Give 3–4 specific recovery strategies for muscle soreness and fatigue. Include what to eat, how to sleep, and when to take rest. Be concise.`;
+      const reply = await callClaude([{ role: 'user', content: prompt }]);
+      text.className = 'ai-box';
+      text.textContent = reply;
+    } catch(e) {
+      text.className = 'ai-box';
+      text.textContent = 'Error: ' + e.message;
+    }
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+
+    const msgs = document.getElementById('msgs');
+    const uMsg = document.createElement('div');
+    uMsg.className = 'msg user';
+    uMsg.textContent = q;
+    msgs.appendChild(uMsg);
+
+    const aiMsg = document.createElement('div');
+    aiMsg.className = 'msg ai';
+    aiMsg.textContent = '...';
+    msgs.appendChild(aiMsg);
+    msgs.scrollTop = msgs.scrollHeight;
+
+    state.chatHistory.push({ role: 'user', content: q });
+
+    const p = getProfile();
+    const sys = state.plan
+      ? `You are a personal fitness coach. User profile: ${p.age}yo ${p.gender}, ${p.weight}kg, ${p.height}cm, goal: ${p.goal}, diet: ${p.diet}, activity: ${p.activity}, TDEE: ${state.plan.tdee} kcal. Be specific, practical, and encouraging. Keep answers concise.`
+      : 'You are a personal fitness coach. Be specific, practical, and encouraging. Keep answers concise.';
+
+    try {
+      const reply = await callClaude(state.chatHistory, sys);
+      aiMsg.textContent = reply;
+      state.chatHistory.push({ role: 'assistant', content: reply });
+    } catch(e) {
+      aiMsg.textContent = 'Error: ' + e.message;
+    }
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+</script>
+</body>
+</html>
